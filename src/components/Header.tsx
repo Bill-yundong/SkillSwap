@@ -2,6 +2,15 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { currentUser } from '../data/mockData';
 
+interface HeaderProps {
+  activeNav?: string;
+  onNavChange?: (nav: string) => void;
+  onMessageClick?: () => void;
+  onProfileClick?: () => void;
+  onSearch?: (query: string) => void;
+  searchQuery?: string;
+}
+
 const headerVariants = {
   hidden: { opacity: 0, y: -20 },
   visible: {
@@ -27,15 +36,35 @@ const navItemVariants = {
 };
 
 const navItems = [
-  { name: '发现', icon: 'explore', active: true },
-  { name: '匹配', icon: 'match', active: false },
-  { name: '消息', icon: 'message', active: false },
-  { name: '我的', icon: 'profile', active: false },
+  { name: '发现', icon: 'explore' },
+  { name: '匹配', icon: 'match' },
+  { name: '消息', icon: 'message' },
+  { name: '我的', icon: 'profile' },
 ];
 
-export function Header() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeNav, setActiveNav] = useState('发现');
+export function Header({
+  activeNav = '发现',
+  onNavChange,
+  onMessageClick,
+  onProfileClick,
+  onSearch,
+  searchQuery: externalSearchQuery,
+}: HeaderProps) {
+  const [internalSearchQuery, setInternalSearchQuery] = useState('');
+  const searchQuery = externalSearchQuery !== undefined ? externalSearchQuery : internalSearchQuery;
+
+  const handleSearchChange = (value: string) => {
+    setInternalSearchQuery(value);
+    if (onSearch) {
+      onSearch(value);
+    }
+  };
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && onSearch) {
+      onSearch(searchQuery);
+    }
+  };
 
   return (
     <motion.header
@@ -47,8 +76,9 @@ export function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <motion.div 
-            className="flex items-center gap-3"
+            className="flex items-center gap-3 cursor-pointer"
             whileHover={{ scale: 1.02 }}
+            onClick={() => onNavChange && onNavChange('发现')}
           >
             <div className="w-10 h-10 bg-gradient-to-br from-violet-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg shadow-violet-500/30">
               <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -71,7 +101,7 @@ export function Header() {
                 variants={navItemVariants}
                 initial="hidden"
                 animate="visible"
-                onClick={() => setActiveNav(item.name)}
+                onClick={() => onNavChange && onNavChange(item.name)}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 className={`
@@ -99,7 +129,8 @@ export function Header() {
                 type="text"
                 placeholder="搜索技能或用户..."
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                onKeyDown={handleSearchKeyDown}
                 className="w-64 pl-10 pr-4 py-2 bg-gray-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500/50 focus:bg-white transition-all duration-200"
               />
               <svg
@@ -124,6 +155,13 @@ export function Header() {
               animate="visible"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
+              onClick={() => {
+                if (onMessageClick) {
+                  onMessageClick();
+                } else if (onNavChange) {
+                  onNavChange('消息');
+                }
+              }}
               className="relative p-2 rounded-xl hover:bg-gray-100 transition-colors"
             >
               <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -142,13 +180,20 @@ export function Header() {
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
+                onClick={() => {
+                  if (onProfileClick) {
+                    onProfileClick();
+                  } else if (onNavChange) {
+                    onNavChange('我的');
+                  }
+                }}
                 className="flex items-center gap-2"
               >
                 <div className="relative">
                   <img
                     src={currentUser.avatar}
                     alt="用户头像"
-                    className="w-9 h-9 rounded-full border-2 border-violet-200"
+                    className="w-9 h-9 rounded-full border-2 border-violet-200 hover:border-violet-400 transition-colors"
                   />
                   {currentUser.online && (
                     <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white" />
