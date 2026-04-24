@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Header } from './components/Header';
 import { HomePage } from './pages/HomePage';
@@ -24,12 +24,42 @@ const pageVariants = {
   }),
 };
 
+function getUnreadMessageCountFromStorage(): number {
+  try {
+    const saved = localStorage.getItem('skillswap_conversations');
+    if (saved) {
+      const conversations = JSON.parse(saved);
+      return conversations.reduce((total: number, conv: { unreadCount: number }) => {
+        return total + (conv.unreadCount || 0);
+      }, 0);
+    }
+  } catch {
+    return 0;
+  }
+  return 0;
+}
+
 function App() {
   const [currentPage, setCurrentPage] = useState<PageType>('发现');
   const [searchQuery, setSearchQuery] = useState('');
   const [direction, setDirection] = useState(0);
+  const [unreadMessageCount, setUnreadMessageCount] = useState(() => {
+    return getUnreadMessageCountFromStorage();
+  });
 
   const pageOrder: PageType[] = ['发现', '匹配', '消息', '我的', '搜索'];
+
+  useEffect(() => {
+    const updateUnreadCount = () => {
+      setUnreadMessageCount(getUnreadMessageCountFromStorage());
+    };
+
+    updateUnreadCount();
+
+    const interval = setInterval(updateUnreadCount, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const handleNavChange = useCallback((nav: string) => {
     const page = nav as PageType;
@@ -72,6 +102,7 @@ function App() {
         onNavChange={handleNavChange}
         onSearch={handleSearch}
         searchQuery={searchQuery}
+        unreadMessageCount={unreadMessageCount}
       />
       
       <AnimatePresence mode="wait" custom={direction}>
