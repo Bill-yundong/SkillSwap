@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { UserCard } from '../components/UserCard';
+import { RadarSearchModal } from '../components/RadarSearchModal';
 import { mockUsers, skillCategories, categoryColors } from '../data/mockData';
 import type { SkillCategory as SkillCategoryType } from '../types';
 
@@ -34,6 +35,7 @@ const categoryPills = Object.entries(skillCategories).map(([key, value]) => ({
 export function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<SkillCategoryType | 'all'>('all');
   const [filterType, setFilterType] = useState<'all' | 'online'>('all');
+  const [isRadarModalOpen, setIsRadarModalOpen] = useState(false);
 
   const filteredUsers = mockUsers.filter((user) => {
     const categoryMatch =
@@ -81,10 +83,57 @@ export function HomePage() {
                 换取想要的技能
               </span>
             </h2>
-            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto mb-8">
               无需金钱，只需技能。用英语翻译换取修图服务，用编程教学换取健身指导，
               在这里每个人都是老师，也是学生。
             </p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.8 }}
+            >
+              <motion.button
+                whileHover={{ scale: 1.05, boxShadow: '0 20px 40px rgba(139, 92, 246, 0.3)' }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setIsRadarModalOpen(true)}
+                className="group relative inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-violet-600 to-indigo-600 text-white font-semibold rounded-2xl shadow-lg shadow-violet-500/25 overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-violet-500 to-indigo-500 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="relative flex items-center gap-3">
+                  <motion.div
+                    animate={{
+                      rotate: [0, 360],
+                    }}
+                    transition={{
+                      duration: 4,
+                      repeat: Infinity,
+                      ease: 'linear',
+                    }}
+                    className="relative"
+                  >
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <motion.div
+                      className="absolute -top-1 -right-1 w-2 h-2 bg-emerald-400 rounded-full"
+                      animate={{
+                        scale: [1, 1.5, 1],
+                        opacity: [1, 0.5, 1],
+                      }}
+                      transition={{
+                        duration: 1.5,
+                        repeat: Infinity,
+                      }}
+                    />
+                  </motion.div>
+                  <span>雷达搜索附近技能</span>
+                  <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                  </svg>
+                </div>
+              </motion.button>
+            </motion.div>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-3 mb-8">
@@ -195,6 +244,11 @@ export function HomePage() {
           </motion.div>
         )}
       </div>
+
+      <RadarSearchModal
+        isOpen={isRadarModalOpen}
+        onClose={() => setIsRadarModalOpen(false)}
+      />
     </div>
   );
 }
